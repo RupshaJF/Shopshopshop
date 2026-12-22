@@ -1,0 +1,207 @@
+@import 'tailwindcss';
+
+/* ShopVerse design tokens — the brand of the legacy v2.0.1 site (deep teal on warm neutrals; no gradients, glow or neon),
+   as CSS variables that switch with the theme. Tailwind utilities below read these variables, so `bg-surface`, `text-ink`,
+   `border-border`… follow light/dark automatically without `dark:` variants. */
+:root {
+  color-scheme: light;
+  --brand-50: #e8f3f1;
+  --brand-100: #cfe6e2;
+  --brand-500: #1a8577;
+  --brand-600: #0f6e62;
+  --brand-700: #0b5a50;
+  --brand-800: #084539;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #f1eee7;
+  --surface-3: #e8e4da;
+  --border: #e3ded3;
+  --border-strong: #cfc8b9;
+  --text: #17211d;
+  --text-2: #4b5751;
+  --text-3: #5c6760;
+  --on-brand: #ffffff;
+  --success: #176b42;
+  --success-bg: #e6f4ec;
+  --success-bd: #bfe3cf;
+  --warning: #8a5a00;
+  --warning-bg: #fff3d6;
+  --warning-bd: #f1d58c;
+  --danger: #b3321e;
+  --danger-bg: #fce9e5;
+  --danger-bd: #f2b9ae;
+  --info: #1f5fa6;
+  --info-bg: #e5effa;
+  --info-bd: #b5cfea;
+  --sale: #b3321e;
+  --star: #b07400;
+  --sv-shadow-sm: 0 1px 2px rgba(23, 33, 29, 0.06);
+  --sv-shadow-md: 0 6px 20px rgba(23, 33, 29, 0.08);
+  --sv-shadow-lg: 0 16px 40px rgba(23, 33, 29, 0.14);
+  --sv-ring: 0 0 0 3px rgba(15, 110, 98, 0.35);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --brand-50: #10302b;
+  --brand-100: #16413a;
+  --brand-500: #3bb3a2;
+  --brand-600: #2fa595;
+  --brand-700: #46bbaa;
+  --brand-800: #7bd3c6;
+  --bg: #0f1513;
+  --surface: #171f1c;
+  --surface-2: #1f2824;
+  --surface-3: #2a3530;
+  --border: #2b3631;
+  --border-strong: #3b4943;
+  --text: #edf1ee;
+  --text-2: #b9c4be;
+  --text-3: #93a19a;
+  --on-brand: #0a1512;
+  --success: #5cc794;
+  --success-bg: #12281d;
+  --success-bd: #1f4b34;
+  --warning: #e8b94f;
+  --warning-bg: #2e2410;
+  --warning-bd: #574216;
+  --danger: #f08a78;
+  --danger-bg: #301713;
+  --danger-bd: #5a2a22;
+  --info: #7db3ec;
+  --info-bg: #121f2e;
+  --info-bd: #26405f;
+  --sale: #f08a78;
+  --star: #e5a93c;
+  --sv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sv-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --sv-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --sv-ring: 0 0 0 3px rgba(59, 179, 162, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --brand-50: #10302b;
+    --brand-100: #16413a;
+    --brand-500: #3bb3a2;
+    --brand-600: #2fa595;
+    --brand-700: #46bbaa;
+    --brand-800: #7bd3c6;
+    --bg: #0f1513;
+    --surface: #171f1c;
+    --surface-2: #1f2824;
+    --surface-3: #2a3530;
+    --border: #2b3631;
+    --border-strong: #3b4943;
+    --text: #edf1ee;
+    --text-2: #b9c4be;
+    --text-3: #93a19a;
+    --on-brand: #0a1512;
+    --success: #5cc794;
+    --success-bg: #12281d;
+    --success-bd: #1f4b34;
+    --warning: #e8b94f;
+    --warning-bg: #2e2410;
+    --warning-bd: #574216;
+    --danger: #f08a78;
+    --danger-bg: #301713;
+    --danger-bd: #5a2a22;
+    --info: #7db3ec;
+    --info-bg: #121f2e;
+    --info-bd: #26405f;
+    --sale: #f08a78;
+    --star: #e5a93c;
+    --sv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sv-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --sv-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --sv-ring: 0 0 0 3px rgba(59, 179, 162, 0.5);
+  }
+}
+
+@theme inline {
+  /* Inter covers Latin letters and digits; Bengali glyphs fall through to Noto Sans Bengali (each subset downloads only when used). */
+  --font-sans:
+    'Inter Variable', 'Noto Sans Bengali Variable', 'Segoe UI', system-ui, -apple-system,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-on-brand: var(--on-brand);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-bd: var(--success-bd);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-bd: var(--warning-bd);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-bd: var(--danger-bd);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-bd: var(--info-bd);
+  --color-sale: var(--sale);
+  --color-star: var(--star);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-sm: var(--sv-shadow-sm);
+  --shadow-md: var(--sv-shadow-md);
+  --shadow-lg: var(--sv-shadow-lg);
+}
+
+@layer base {
+  html {
+    @apply font-sans antialiased;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  /* Bengali has tall matras and ascenders: headings keep a roomier line height than Latin-only designs would use. */
+  h1,
+  h2,
+  h3 {
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--sv-ring);
+  }
+  ::selection {
+    background: var(--brand-100);
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
