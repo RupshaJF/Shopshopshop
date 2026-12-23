@@ -148,6 +148,10 @@ describe('every admin entry point authorises itself on the server', () => {
 });
 
 describe('hygiene', () => {
+  it('identifiers and tokens come from the Web Crypto API — Math.random is never used', () => {
+    expect(where((f) => /Math\.random\(/.test(text.get(f) ?? ''))).toEqual([]);
+  });
+
   it('no raw HTML injection anywhere (until a sanitiser exists)', () => {
     expect(
       where((f) =>

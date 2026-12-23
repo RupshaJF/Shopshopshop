@@ -74,7 +74,9 @@
 | `auditView.js` | `src/features/audit/*` | — | ⬜ |
 | `migration.js` | `scripts/migrations/*` | ড্রাই-রান ডিফল্ট | ⬜ |
 | `ops.js` (abstract ops) | `src/lib/services/ops-executor.ts` | Admin SDK-ভিত্তিক | ⬜ |
-| `id.js`, `slug.js`, `csv.js`, `markdown.js`, `search.js`, `mailFlow.js` | `src/lib/utilities/*`, `src/features/notifications/*` | মার্কডাউন = নিরাপদ রেন্ডারার | ⬜ |
+| `id.js`, `slug.js`, `csv.js` | `src/lib/utilities/{ids,slug,csv}.ts` | লিগ্যাসি টেস্ট পোর্ট; বাংলা অক্ষর-টেবিল স্ক্রিপ্টে কপি; `Math.random` নিষিদ্ধ | ✅ |
+| `store/lib/checkoutForm.js` | `src/features/checkout/form.ts` | ফর্ম-স্বাভাবিকীকরণ ও যাচাই (সার্ভার আবার যাচাই করবে) | ✅ |
+| `markdown.js`, `search.js`, `mailFlow.js` | `src/lib/utilities/*`, `src/features/notifications/*` | মার্কডাউন = React-এলিমেন্ট-ভিত্তিক নিরাপদ রেন্ডারার (`dangerouslySetInnerHTML` নয়) | ⬜ |
 
 ## ৪. ডেটা-অ্যাক্সেস (`js/data/*`) → সার্ভিস
 
@@ -123,4 +125,5 @@
 | সেশন কুকি, সার্ভার-অনুমতি (`requireStaff`/`assertStaff`) | ✅ (ফেক-সহ) | হ্যান্ডলার ২৬টি টেস্ট + লাইভ HTTP পরীক্ষা; আসল Firebase-এ চালানো হয়নি |
 | ছবি: মডেল, URL যাচাই, লিগ্যাসি রূপান্তর, Cloudinary সাইনিং | 🟨 | ৬৪টি টেস্ট; আপলোড UI/সার্ভার-যাচাই/মাইগ্রেশন বাকি |
 | নিরাপত্তা-ভিত্তি (CSP, CSRF, rate-limit, হেডার) | ✅ ভিত্তি | টেস্ট + লাইভ হেডার/nonce পরীক্ষা |
+| আইডি/অর্ডার-নম্বর/ফোন/TrxID, slug (বাংলা), CSV (ফর্মুলা-ইনজেকশন সুরক্ষা), চেকআউট-ফর্ম | ✅ | ৩৫টি পোর্ট-করা লিগ্যাসি টেস্ট |
 | বাকি সব লিগ্যাসি মডিউল (অর্ডার, প্রোডাক্ট, ইনভেন্টরি, কুপন …) | ⬜ | ধাপ ৩–৫ |
