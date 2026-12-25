@@ -41,9 +41,17 @@ firebase/legacy/       লিগ্যাসি rules ও ধ্রুবকে�
 scripts/port/          এককালীন পোর্টিং-সহায়ক
 ```
 
+## Firestore rules ও টেস্ট
+
+- `firebase/firestore.rules` = **সবকিছু বন্ধ** (deny-all): ডেটা শুধু সার্ভারে Admin SDK দিয়ে পড়া/লেখা হয়; ব্রাউজার সরাসরি কিছুই পারে না।
+- ⚠ **এই ফাইল লাইভ প্রজেক্টে ডিপ্লয় করবেন না** — চালু সাইট (v2.0.1) ব্রাউজার থেকে সরাসরি Firestore ব্যবহার করে; এটি প্রকাশ করলে সেটি বন্ধ হয়ে যাবে। প্রকাশ হবে কেবল পরিকল্পিত কাটওভারে (গেট G৬), আপনার স্পষ্ট অনুমতিতে।
+- `npm test` — Emulator ছাড়া সব টেস্ট। `tests/emulator/rules.test.ts` Emulator না থাকলে **skipped** দেখায় (পাস নয়)।
+- `npm run test:emulator` — আপনার মেশিনে (Java + ইন্টারনেট লাগে): আসল Firestore Emulator-এ rules টেস্ট চালায়।
+
 ## নিরাপত্তা-নীতি (সংক্ষেপে)
 
 - Admin SDK Firestore rules এড়িয়ে চলে, তাই **প্রতিটি** admin পেজ `requireStaff()`, প্রতিটি Server Action `assertStaff()` ডাকে — `src/architecture.test.ts` ভুলে গেলে টেস্ট ব্যর্থ করে।
 - ব্রাউজারে Firebase শুধু সাইন-ইনের জন্য; Firestore/Storage import নিষিদ্ধ (ESLint + টেস্ট)।
 - সেশন: HttpOnly কুকি; স্টাফের কুকি আলাদা, ৮ ঘণ্টা, `SameSite=Strict`, শুধু `/admin`।
+- অর্ডার সার্ভারে, একটি transaction-এ (`src/features/orders`): দাম/স্টক/কুপন/শিপিং ডেটাবেস থেকে নতুন করে হিসাব; একই অর্ডার-নম্বরে রিট্রাই = একই অর্ডার (স্টক একবারই রিজার্ভ)।
 - সিক্রেট শুধু সার্ভার-env-এ; বান্ডল-স্ক্যানে ব্রাউজার-JS-এ কোনো সিক্রেট নেই প্রমাণিত।

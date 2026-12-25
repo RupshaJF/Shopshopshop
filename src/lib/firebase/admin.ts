@@ -4,6 +4,10 @@ import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { ConfigError, readFirebaseAdminConfig } from '@/config/env';
 
+// Re-exported so the rest of the code base never imports the Admin SDK directly (ESLint and an architecture test enforce this).
+export { FieldValue } from 'firebase-admin/firestore';
+export type { Firestore, Transaction } from 'firebase-admin/firestore';
+
 /**
  * Firebase Admin SDK — the trusted server-side connection. It BYPASSES Firestore Security Rules, so every caller must authorise the
  * request itself (src/lib/auth/guards.ts) before touching data. This module is `server-only`: importing it from client code fails

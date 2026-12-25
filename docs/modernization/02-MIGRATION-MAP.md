@@ -57,8 +57,8 @@
 | `constants.js` | `src/constants/*`, `src/lib/permissions/*` | রোল/পারমিশন লিগ্যাসি `firestore.rules`-এর সাথে স্বয়ংক্রিয়ভাবে মেলানো টেস্টসহ | ✅ |
 | `pricing.js` | `src/features/checkout/pricing.ts` | পূর্ণসংখ্যা ৳; লিগ্যাসি টেস্ট পোর্ট | ✅ |
 | `core/format.js` | `src/lib/utilities/format.ts` | ৳ লাখ-গ্রুপিং, বাংলা অঙ্ক (ঐচ্ছিক), Asia/Dhaka | ✅ |
-| `orderFlow.js`, `orderBuilder.js`, `orderModel.js` | `src/features/orders/*` | planner → সার্ভার executor (transaction + বাধ্যতামূলক অডিট) | ⬜ |
-| `orderDiagnosis.js` | — (অপ্রয়োজনীয়) | সার্ভার সরাসরি ব্যর্থতার কারণ জানায়; ডেটা-যাচাই ধারণা `setup/readiness`-এ | ⬜ |
+| `orderFlow.js`, `orderBuilder.js`, `orderModel.js` | `src/features/orders/*` | planner → সার্ভার executor (transaction + বাধ্যতামূলক অডিট) | 🟨 `orderBuilder` ✅ (`builder.ts`, লিগ্যাসির সব যাচাই ও একই স্কিমা-v2 ডকুমেন্ট); `orderFlow` (স্ট্যাটাস/পেমেন্ট/রিফান্ড planner), `orderModel` ⬜ |
+| `orderDiagnosis.js` | — (অপ্রয়োজনীয়) | সার্ভার সরাসরি ব্যর্থতার কারণ জানায়; ডেটা-যাচাই ধারণা `setup/readiness`-এ | ✅ প্রতিস্থাপিত: টাইপড `OrderError` + `data` ত্রুটিতে ডকুমেন্ট ও ফিল্ডের নাম (মান নয়) |
 | `productModel.js`, `productFlow.js` | `src/features/products/*` | `normalizeProduct` পুরনো ডকুমেন্ট পড়ে | ⬜ |
 | `inventoryFlow.js` | `src/features/inventory/*` | ট্রানজ্যাকশনাল সমন্বয় | ⬜ |
 | `couponFlow.js` | `src/features/coupons/*` | সার্ভার-পক্ষ যাচাই | ⬜ |
@@ -73,7 +73,7 @@
 | `reportFlow.js`, `stats.js` | `src/features/reports/*` | সার্ভার-পক্ষ অ্যাগ্রিগেশন | ⬜ |
 | `auditView.js` | `src/features/audit/*` | — | ⬜ |
 | `migration.js` | `scripts/migrations/*` | ড্রাই-রান ডিফল্ট | ⬜ |
-| `ops.js` (abstract ops) | `src/lib/services/ops-executor.ts` | Admin SDK-ভিত্তিক | ⬜ |
+| `ops.js` (abstract ops) | `src/lib/services/ops-executor.ts` | Admin SDK-ভিত্তিক | 🟨 প্রতীকী মান (`SERVER_TIME`, `increment`) ও Firestore-অ্যাডাপ্টার ✅; স্টাফ-planner executor + বাধ্যতামূলক অডিট ⬜ |
 | `id.js`, `slug.js`, `csv.js` | `src/lib/utilities/{ids,slug,csv}.ts` | লিগ্যাসি টেস্ট পোর্ট; বাংলা অক্ষর-টেবিল স্ক্রিপ্টে কপি; `Math.random` নিষিদ্ধ | ✅ |
 | `store/lib/checkoutForm.js` | `src/features/checkout/form.ts` | ফর্ম-স্বাভাবিকীকরণ ও যাচাই (সার্ভার আবার যাচাই করবে) | ✅ |
 | `markdown.js`, `search.js`, `mailFlow.js` | `src/lib/utilities/*`, `src/features/notifications/*` | মার্কডাউন = React-এলিমেন্ট-ভিত্তিক নিরাপদ রেন্ডারার (`dangerouslySetInnerHTML` নয়) | ⬜ |
@@ -85,7 +85,7 @@
 | `core/firebase.js` | `src/lib/firebase/client.ts` (শুধু Auth), `admin.ts` (`server-only`) | Admin SDK কখনো ব্রাউজারে যাবে না |
 | `data/auth.js` | `src/lib/auth/*` + `src/features/authentication/*` | ইমেইল/Google/ফোন OTP অক্ষুণ্ণ; সার্ভার সেশন কুকি |
 | `data/catalog.js`, `settings.js`, `reviews.js`, `wishlist.js`, `cart.js`, `account.js`, `support.js`, `newsletter.js` | `src/lib/services/*` (সার্ভিস-প্রতি একটি ফাইল) | সব কোয়েরি এখানেই |
-| `data/orders.js` (`placeOrder`, `quoteOrder`) | `src/features/orders/place-order.ts` | rules-ব্যাচের বদলে Firestore transaction; idempotency-key |
+| `data/orders.js` (`placeOrder`, `quoteOrder`) | `src/features/orders/place-order.ts` | rules-ব্যাচের বদলে Firestore transaction; idempotency-key **`placeOrder` ✅** (`place-order.ts`, নকল-স্টোরে যাচাই; `quoteOrder`, অর্ডার-পড়া ⬜) |
 | `admin/data/*` (১৭ ফাইল) | `src/features/*/actions.ts` (Server Actions) | প্রতিটিতে `requirePermission()` ও অডিট |
 
 ## ৫. UI, স্টাইল ও অন্যান্য
@@ -100,7 +100,7 @@
 | `js/admin/lib/images.js` | `src/lib/images/*` + `src/features/media/*` — প্রোভাইডার-অ্যাডাপ্টার; **Firebase Storage নয়** |
 | `sw.js`, `offline.html`, PWA | নতুন `manifest.ts` + কাটওভারে **পুরনো service worker মুছে ফেলার kill-switch** (নইলে ব্যবহারকারীর ব্রাউজারে পুরনো ক্যাশ নতুন সাইট ভাঙবে) |
 | `vercel.json` | `next.config.ts` হেডার + `proxy.ts` (CSP nonce) |
-| `firestore.rules`, `storage.rules` | `firebase/firestore.rules` (নতুন খসড়া, **ডিপ্লয় হবে না**); `storage.rules` নতুন অ্যাপে অব্যবহৃত |
+| `firestore.rules`, `storage.rules` | `firebase/firestore.rules` (নতুন খসড়া, **ডিপ্লয় হবে না**); `storage.rules` নতুন অ্যাপে অব্যবহৃত — **✅ লেখা (deny-all); Emulator টেস্ট লেখা, চালানো হয়নি** |
 | `tests/unit`, `tests/rules` | Vitest-এ পোর্ট; rules টেস্ট `@firebase/rules-unit-testing` + Emulator (লেখা হবে; এই পরিবেশে চালানো যাবে না) |
 | `tests/e2e` (mock Firebase) | Playwright (আসল Next সার্ভার, Emulator) |
 | `tools/*` | `npm run` স্ক্রিপ্ট (typecheck, lint, test, build) |
@@ -126,4 +126,5 @@
 | ছবি: মডেল, URL যাচাই, লিগ্যাসি রূপান্তর, Cloudinary সাইনিং | 🟨 | ৬৪টি টেস্ট; আপলোড UI/সার্ভার-যাচাই/মাইগ্রেশন বাকি |
 | নিরাপত্তা-ভিত্তি (CSP, CSRF, rate-limit, হেডার) | ✅ ভিত্তি | টেস্ট + লাইভ হেডার/nonce পরীক্ষা |
 | আইডি/অর্ডার-নম্বর/ফোন/TrxID, slug (বাংলা), CSV (ফর্মুলা-ইনজেকশন সুরক্ষা), চেকআউট-ফর্ম | ✅ | ৩৫টি পোর্ট-করা লিগ্যাসি টেস্ট |
-| বাকি সব লিগ্যাসি মডিউল (অর্ডার, প্রোডাক্ট, ইনভেন্টরি, কুপন …) | ⬜ | ধাপ ৩–৫ |
+| **সার্ভার-পক্ষ অর্ডার প্লেসমেন্ট** (একটি transaction: স্টক-রিজার্ভ, কুপন-কাউন্টার, TrxID-দাবি, কুলডাউন, অর্ডার; ৩০-লাইন সীমা; idempotent রিট্রাই) | ✅ নকল-স্টোরে | ৮৩ টেস্ট (concurrent ক্রেতা, রেস, আক্রমণ-কেস, malformed ডেটা) + ৫টি mutation-পরীক্ষা; আসল/Emulator Firestore-এ চালানো হয়নি |
+| বাকি সব লিগ্যাসি মডিউল (প্রোডাক্ট, ইনভেন্টরি, কুপন-ম্যানেজমেন্ট, রিপোর্ট …) | ⬜ | ধাপ ৩–৫ |

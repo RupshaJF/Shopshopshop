@@ -88,14 +88,15 @@ export type CouponFailure =
 
 export type CouponCheck = { ok: true } | { ok: false; reason: CouponFailure; min?: number };
 
-export interface OrderTotals {
+/** A type alias (not an interface) so it is assignable to a write payload, which is an index-signature object. */
+export type OrderTotals = {
   subtotal: number;
   eligibleSubtotal: number;
   discount: number;
   shipping: number;
   tax: 0;
   total: number;
-}
+};
 
 /* ───────────────────────── unit price ───────────────────────── */
 

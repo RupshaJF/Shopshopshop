@@ -82,6 +82,7 @@ describe('server / client boundary', () => {
       'src/lib/auth/guards.ts',
       'src/features/admin/locale.ts',
       'src/lib/images/providers/cloudinary.ts',
+      'src/lib/services/firestore-order-store.ts',
     ];
     for (const file of mustBeServerOnly)
       expect(text.get(join(ROOT, file)), file).toMatch(/import ['"]server-only['"]/);

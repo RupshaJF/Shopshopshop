@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
+//  ShopVerse (Next.js) — Firestore Security Rules: DENY EVERYTHING to clients.
+//
+//  Every read and write in this application runs on the server through the Firebase Admin SDK, which is NOT subject to these rules.
+//  The browser only uses Firebase Authentication. So a browser — signed out, a customer, even a staff member — gets nothing from
+//  Firestore directly: not the catalogue, not their own orders, not a single document. Authorisation is enforced in server code
+//  (src/lib/auth/guards.ts) on every page and action, and these rules are the safety net underneath it: if the web configuration is
+//  copied, a script cannot read or alter data with it.
+//
+//  If a future feature needs direct client access (e.g. live order status), add a narrowly scoped rule HERE and a test in
+//  tests/emulator/rules.test.ts first.
+//
+//  ⚠ DO NOT DEPLOY THIS FILE TO THE LIVE PROJECT YET. The current live site (ShopVerse v2.0.1) is a browser-only app that
+//  talks to Firestore directly under the legacy rules (firebase/legacy/firestore.rules.v2.0.1); publishing this file would stop it
+//  working. It is published only at the planned cut-over (gate G6), with the owner's explicit approval.
+// ═════════════════════════════════════════════════════════════════════════════════════════════════
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
