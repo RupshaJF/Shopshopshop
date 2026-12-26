@@ -85,7 +85,7 @@
 | `core/firebase.js` | `src/lib/firebase/client.ts` (শুধু Auth), `admin.ts` (`server-only`) | Admin SDK কখনো ব্রাউজারে যাবে না |
 | `data/auth.js` | `src/lib/auth/*` + `src/features/authentication/*` | ইমেইল/Google/ফোন OTP অক্ষুণ্ণ; সার্ভার সেশন কুকি |
 | `data/catalog.js`, `settings.js`, `reviews.js`, `wishlist.js`, `cart.js`, `account.js`, `support.js`, `newsletter.js` | `src/lib/services/*` (সার্ভিস-প্রতি একটি ফাইল) | সব কোয়েরি এখানেই |
-| `data/orders.js` (`placeOrder`, `quoteOrder`) | `src/features/orders/place-order.ts` | rules-ব্যাচের বদলে Firestore transaction; idempotency-key **`placeOrder` ✅** (`place-order.ts`, নকল-স্টোরে যাচাই; `quoteOrder`, অর্ডার-পড়া ⬜) |
+| `data/orders.js` (`placeOrder`, `quoteOrder`) | `src/features/orders/place-order.ts` | rules-ব্যাচের বদলে Firestore transaction; idempotency-key **`placeOrder` ✅** (`place-order.ts`, নকল-স্টোরে যাচাই; **`quoteOrder` ✅** (`quote.ts` — `placeOrder`-এর সাথে তুলনামূলক টেস্টে একমত); **Server Actions ✅** (`actions.ts`); অর্ডার-পড়া/তালিকা ⬜) |
 | `admin/data/*` (১৭ ফাইল) | `src/features/*/actions.ts` (Server Actions) | প্রতিটিতে `requirePermission()` ও অডিট |
 
 ## ৫. UI, স্টাইল ও অন্যান্য
@@ -126,5 +126,5 @@
 | ছবি: মডেল, URL যাচাই, লিগ্যাসি রূপান্তর, Cloudinary সাইনিং | 🟨 | ৬৪টি টেস্ট; আপলোড UI/সার্ভার-যাচাই/মাইগ্রেশন বাকি |
 | নিরাপত্তা-ভিত্তি (CSP, CSRF, rate-limit, হেডার) | ✅ ভিত্তি | টেস্ট + লাইভ হেডার/nonce পরীক্ষা |
 | আইডি/অর্ডার-নম্বর/ফোন/TrxID, slug (বাংলা), CSV (ফর্মুলা-ইনজেকশন সুরক্ষা), চেকআউট-ফর্ম | ✅ | ৩৫টি পোর্ট-করা লিগ্যাসি টেস্ট |
-| **সার্ভার-পক্ষ অর্ডার প্লেসমেন্ট** (একটি transaction: স্টক-রিজার্ভ, কুপন-কাউন্টার, TrxID-দাবি, কুলডাউন, অর্ডার; ৩০-লাইন সীমা; idempotent রিট্রাই) | ✅ নকল-স্টোরে | ৮৩ টেস্ট (concurrent ক্রেতা, রেস, আক্রমণ-কেস, malformed ডেটা) + ৫টি mutation-পরীক্ষা; আসল/Emulator Firestore-এ চালানো হয়নি |
+| **সার্ভার-পক্ষ অর্ডার প্লেসমেন্ট** (একটি transaction: স্টক-রিজার্ভ, কুপন-কাউন্টার, TrxID-দাবি, কুলডাউন, অর্ডার; ৩০-লাইন সীমা; idempotent রিট্রাই) | ✅ নকল-স্টোরে | ১২৬ টেস্ট (concurrent ক্রেতা, রেস, আক্রমণ-কেস, malformed ডেটা, quote⇄place তুলনা) + ৮টি mutation-পরীক্ষা; আসল/Emulator Firestore-এ চালানো হয়নি |
 | বাকি সব লিগ্যাসি মডিউল (প্রোডাক্ট, ইনভেন্টরি, কুপন-ম্যানেজমেন্ট, রিপোর্ট …) | ⬜ | ধাপ ৩–৫ |

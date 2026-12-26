@@ -79,3 +79,10 @@ export async function assertStaff(requirement: Requirement = null): Promise<Staf
   if (decision.kind === 'ok') return decision.staff;
   throw new AuthorizationError(decision.kind === 'forbidden' ? 403 : 401);
 }
+
+/** For customer Server Actions: the verified customer session (signature, expiry AND revocation checked), or a 401. */
+export async function assertCustomer(): Promise<VerifiedSession> {
+  const session = await getVerifiedSession('store');
+  if (!session) throw new AuthorizationError(401);
+  return session;
+}

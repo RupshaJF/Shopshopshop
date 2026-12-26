@@ -33,6 +33,11 @@ function adaptTransaction(db: Firestore, t: Transaction): OrderTx {
  */
 export function createFirestoreOrderStore(db: Firestore = adminDb()): OrderStore {
   return {
+    getAll: async (paths) => {
+      if (paths.length === 0) return [];
+      const snaps = await db.getAll(...paths.map((p) => db.doc(p)));
+      return snaps.map((snap) => (snap.exists ? (snap.data() ?? null) : null));
+    },
     listZones: async () =>
       (await db.collection('shippingZones').get()).docs.map((d) => ({ id: d.id, data: d.data() })),
     runTransaction: (fn) => db.runTransaction((t) => fn(adaptTransaction(db, t))),

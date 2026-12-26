@@ -1,13 +1,14 @@
 'use server';
 
-// @public-action — intentionally unauthenticated: it only stores a UI-language preference and validates its input.
-
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { safeAdminNext } from '@/lib/auth/redirect';
 import { isLocale } from '@/lib/i18n';
 
-/** Saves the admin interface language (a harmless UI preference — no permission needed) and returns to the same admin page. */
+/**
+ * Saves the admin interface language and returns to the same admin page.
+ * @public-action — intentionally unauthenticated: a harmless UI preference that validates its input.
+ */
 export async function setAdminLocaleAction(formData: FormData): Promise<void> {
   const locale = formData.get('locale');
   if (isLocale(locale)) {

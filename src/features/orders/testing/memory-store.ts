@@ -55,6 +55,10 @@ export class MemoryOrderStore implements OrderStore {
     return [...this.docs.keys()].filter((p) => p.startsWith(prefix)).sort();
   }
 
+  getAll(paths: readonly string[]): Promise<(Record<string, unknown> | null)[]> {
+    return Promise.resolve(paths.map((p) => this.peek(p) ?? null));
+  }
+
   listZones(): Promise<{ id: string; data: Record<string, unknown> }[]> {
     return Promise.resolve(
       this.paths('shippingZones/').map((p) => ({

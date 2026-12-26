@@ -8,7 +8,8 @@ import { LIMITS } from '@/constants/app';
 import { toOrderInput, validateForm } from '@/features/checkout/form';
 import { checkRateLimit, type RateLimitStore } from '@/lib/security/rate-limit';
 import { OrderError, type OrderErrorCode } from './errors';
-import { placeOrder, type PlaceOrderDeps } from './place-order';
+import { placeOrder, type OrderStore, type PlaceOrderDeps } from './place-order';
+import { quoteOrder } from './quote';
 
 export interface PlaceOrderHandlerDeps extends PlaceOrderDeps {
   limiter: RateLimitStore;
@@ -134,6 +135,69 @@ export async function handlePlaceOrder(
       });
     }
     console.error('order: unexpected failure', error instanceof Error ? error.name : 'unknown');
+    return fail(500, { code: 'server_error' });
+  }
+}
+
+/* ───────────────────────── quotes ───────────────────────── */
+
+export const quoteBodySchema = z.object({
+  lines: z
+    .array(
+      z.object({
+        key: z.string().regex(/^[A-Za-z0-9_-]{1,130}$/),
+        qty: z.number().int().min(1).max(LIMITS.MAX_QTY_PER_LINE),
+      }),
+    )
+    .max(LIMITS.MAX_CART_LINES),
+  district: z.string().max(40).optional(),
+  couponCode: z.string().max(40).optional(),
+});
+
+export interface QuoteHandlerDeps {
+  store: OrderStore;
+  nowMs: () => number;
+  limiter: RateLimitStore;
+}
+
+/**
+ * Price quote for the cart / checkout page. Guests may ask (the storefront shows these prices to everyone anyway); the answer is a
+ * pure read. `rateKey` identifies the caller (the customer id, or the network address of a guest).
+ */
+export async function handleQuote(
+  deps: QuoteHandlerDeps,
+  session: CustomerSession | null,
+  rateKey: string,
+  rawBody: unknown,
+): Promise<HandlerResult> {
+  const limit = checkRateLimit(
+    deps.limiter,
+    `quote:${rateKey}`,
+    { limit: 90, windowMs: 60_000 },
+    deps.nowMs(),
+  );
+  if (!limit.allowed)
+    return fail(429, { code: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds });
+
+  const parsed = quoteBodySchema.safeParse(rawBody);
+  if (!parsed.success) return fail(400, { code: 'bad_request' });
+  const { lines, district, couponCode } = parsed.data;
+
+  try {
+    const quote = await quoteOrder(deps, {
+      uid: session?.uid ?? null,
+      lines,
+      ...(district ? { district } : {}),
+      ...(couponCode ? { couponCode } : {}),
+    });
+    return { status: 200, body: { ok: true, ...quote } };
+  } catch (error) {
+    if (error instanceof OrderError) {
+      if (error.code === 'data')
+        console.error('quote: malformed shop data', JSON.stringify(error.details.issues ?? []));
+      return fail(STATUS[error.code], { code: error.code });
+    }
+    console.error('quote: unexpected failure', error instanceof Error ? error.name : 'unknown');
     return fail(500, { code: 'server_error' });
   }
 }

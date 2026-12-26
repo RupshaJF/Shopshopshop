@@ -17,12 +17,12 @@
 |---|---|
 | `npx tsc --noEmit` (strict + `noUncheckedIndexedAccess`) | ✅ exit 0, `src/`-এর ৭৯ ফাইল |
 | `npx eslint .` (টাইপ-সচেতন নিয়মসহ: no-floating-promises ইত্যাদি) | ✅ ০ error, ০ warning |
-| `npx vitest run` | ✅ ২৪ ফাইল পাস, **৩১৭ টেস্ট পাস**; আরও ১ ফাইলের **৭৮ টেস্ট skipped** (Emulator-ভিত্তিক rules টেস্ট — এখানে চালানো যায় না, তাই "পাস" লেখা হয়নি) |
+| `npx vitest run` | ✅ ২৫ ফাইল পাস, **৩৬০ টেস্ট পাস**; আরও ১ ফাইলের **৭৮ টেস্ট skipped** (Emulator-ভিত্তিক rules টেস্ট — এখানে চালানো যায় না, তাই "পাস" লেখা হয়নি) |
 | `npx prettier --check` | ✅ |
 | `npm audit --omit=dev` | ✅ ০ vulnerability |
 | `npx next build` (Turbopack) | ✅ — `/bn`, `/en` স্ট্যাটিক; `/admin*`, `/api/*` ডাইনামিক; Proxy শনাক্ত |
 
-টেস্টের বিভাজন: লিগ্যাসি-ধ্রুবক সমতা ৭ · rules-parity ৩ · পারমিশন ১১ · pricing ১৭ · ফরম্যাট ১২ · env ১১ · ছবি ৬৪ (URL ৩৬, লিগ্যাসি ১১, Cloudinary ১৭) · নিরাপত্তা ১৫ · auth ২৬ · i18n ৭ · অ্যাডমিন ফিচার ৯ · আর্কিটেকচার-নিয়ম ১৭ · আইডি/ফোন/TrxID ৯ · slug (বাংলা সহ) ৬ · CSV ১০ · চেকআউট-ফর্ম ১০ · **সার্ভার-পক্ষ অর্ডার: placeOrder ৫২, builder ১৯, handler ৯, Firestore-অ্যাডাপ্টার ৩**।
+টেস্টের বিভাজন: লিগ্যাসি-ধ্রুবক সমতা ৭ · rules-parity ৩ · পারমিশন ১১ · pricing ১৭ · ফরম্যাট ১২ · env ১১ · ছবি ৬৪ (URL ৩৬, লিগ্যাসি ১১, Cloudinary ১৭) · নিরাপত্তা ১৫ · auth ২৬ · i18n ৭ · অ্যাডমিন ফিচার ৯ · আর্কিটেকচার-নিয়ম ১৭ · আইডি/ফোন/TrxID ৯ · slug (বাংলা সহ) ৬ · CSV ১০ · চেকআউট-ফর্ম ১০ · **সার্ভার-পক্ষ অর্ডার (মোট ১২৬): placeOrder ৫২, builder ১৯, handler ১৪, quote ৩৭ (২২টি "quote ⇄ placeOrder" তুলনামূলক কেসসহ), Firestore-অ্যাডাপ্টার ৪**।
 
 **পরিষ্কার-চেকআউট পরীক্ষা (ডেলিভারি-জিপ নিজে কাজ করে কি না):** জিপ খুলে নতুন ফোল্ডারে → `npm ci` (৫৮৮ প্যাকেজ, ২২ সেকেন্ড) → `npm run check` (২৩৪ টেস্ট পাস) → `npx next build` — সবকটি ✅। অর্থাৎ জিপের বাইরের কোনো ফাইলের ওপর নির্ভরতা নেই।
 
@@ -35,6 +35,8 @@
 | রিপ্লে/idempotency যাচাই বাদ | ✅ ৩টি ধরা পড়ল |
 | বিল্ডারে স্টক-যাচাই বাদ | ✅ ৪টি ধরা পড়ল |
 | কুলডাউন প্রয়োগ বন্ধ | ✅ ২টি ধরা পড়ল |
+
+**`quote`-এ আরও ৩টি mutation:** স্টক-যাচাই বাদ → ৩টি টেস্ট ব্যর্থ ("more than the stock", "reservations by others count" সহ); কুপন-ছাড় মোট থেকে বাদ → ৩টি ("percent coupon" সহ); অচেনা জেলা চিহ্নিত না করা → ২টি ("district not served" সহ)। অর্থাৎ তুলনামূলক টেস্ট নিজেই ধরে — quote ও অর্ডারের মধ্যে অমিল ঢুকলে সেটা আটকে যাবে।
 
 প্রতিবার কোড ব্যাকআপ থেকে ফিরিয়ে আনা হয়েছে; `diff`-এ পূর্বাবস্থার সাথে অভিন্ন, আর ৫২টি টেস্ট আবার পাস।
 
@@ -85,6 +87,7 @@
 | নতুন `firebase/firestore.rules` (deny-all) | **কোনো ইঞ্জিনেই যাচাই হয়নি।** লিগ্যাসির interpreter স্ট্যান্ডার্ড `{document=**}` সিনট্যাক্স বোঝে না (চেষ্টা করেছি — parse error); Google-এর ইঞ্জিন = Emulator, যা চালানো যায় না | `tests/emulator/rules.test.ts` লেখা (৭৮ টেস্ট: signed-out, গ্রাহক, Super Admin — কেউই কিছু পড়তে/লিখতে পারবে না) — এখানে skipped; আপনার মেশিনে `npm run test:emulator` |
 | Firestore **Admin অ্যাডাপ্টার** (`firestore-order-store.ts`) | আসল বা Emulator Firestore নেই | শুধু নকল Firestore + আসল Admin SDK `FieldValue` ক্লাসের বিপরীতে তারের সংযোগ যাচাই (৩ টেস্ট); আসল transaction-আচরণ Emulator-এ নিশ্চিত করতে হবে |
 | ইন-মেমরি স্টোর = আসল Firestore-এর মতো? | স্টোরটি optimistic retry মডেল করে; আসল Firestore সার্ভার-SDK pessimistic লক ব্যবহার করে | `placeOrder`-এর callback পার্শ্ব-প্রভাবহীন, তাই দুই মডেলেই সঠিক; তবু Emulator-এ নিশ্চিত করা বাকি |
+| **Server Actions** (`features/orders/actions.ts`) আসল কুকি/সেশনসহ | Next runtime-এ আসল Firebase সেশন ছাড়া চালানো যায় না | তারা শুধু পরীক্ষিত `handlePlaceOrder`/`handleQuote`-এ সেশন ও আসল স্টোর যোগ করে; টাইপ-চেক + আর্কিটেকচার-টেস্ট (প্রতিটি action-এ `assertCustomer()`/`assertStaff()` বা `@public-action`) দিয়ে কাঠামো যাচাই; পুরো প্রবাহ স্টেজিংয়ে (গেট G২) |
 
 ## ৪. জানা সীমাবদ্ধতা (লুকানো নয়)
 

@@ -20,6 +20,10 @@ function fakeDb() {
   };
   const db = {
     doc: ref,
+    getAll: (...refs: { path: string }[]) =>
+      Promise.resolve(
+        refs.map((r) => ({ exists: r.path !== 'missing/doc', data: () => ({ at: r.path }) })),
+      ),
     collection: (name: string) => ({
       get: () =>
         Promise.resolve({
@@ -79,6 +83,16 @@ describe('createFirestoreOrderStore', () => {
         FieldValue.serverTimestamp(),
       ),
     ).toBe(true);
+  });
+
+  it('batch-reads documents, in order, with null for the missing ones (and nothing at all for an empty list)', async () => {
+    const store = createFirestoreOrderStore(fakeDb().db);
+    expect(await store.getAll(['a/1', 'missing/doc', 'b/2'])).toEqual([
+      { at: 'a/1' },
+      null,
+      { at: 'b/2' },
+    ]);
+    expect(await store.getAll([])).toEqual([]);
   });
 
   it('lists the shipping zones with their ids', async () => {

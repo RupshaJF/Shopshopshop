@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryRateLimitStore } from '@/lib/security/rate-limit';
-import { handlePlaceOrder, type CustomerSession, type PlaceOrderHandlerDeps } from './handler';
+import {
+  handlePlaceOrder,
+  handleQuote,
+  type CustomerSession,
+  type PlaceOrderHandlerDeps,
+} from './handler';
 import { MemoryOrderStore } from './testing/memory-store';
 
 const NOW = Date.UTC(2026, 5, 1, 6, 0, 0);
@@ -190,6 +195,86 @@ describe('handlePlaceOrder', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const r = await handlePlaceOrder(deps(boom as unknown as MemoryOrderStore), session, body());
     expect(r).toEqual({ status: 500, body: { ok: false, code: 'server_error' } });
+    expect(JSON.stringify(log.mock.calls)).not.toContain('hunter2');
+  });
+});
+
+describe('handleQuote', () => {
+  const qdeps = (store = shop()) => ({
+    store,
+    nowMs: () => NOW,
+    limiter: new MemoryRateLimitStore(),
+  });
+  const cart = { lines: [{ key: 'p1', qty: 1 }], district: 'Sirajganj' };
+
+  it('a GUEST can ask for a quote (the cart is visible before sign-in)', async () => {
+    const r = await handleQuote(qdeps(), null, '203.0.113.9', cart);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({
+      ok: true,
+      orderable: true,
+      totals: { subtotal: 1000, shipping: 100, total: 1100 },
+    });
+  });
+
+  it('a quote is a pure read — nothing is written', async () => {
+    const store = shop();
+    const before = store.snapshot();
+    await handleQuote(qdeps(store), session, 'u1', cart);
+    expect(store.snapshot()).toBe(before);
+  });
+
+  it('malformed bodies are 400; the cart size is bounded', async () => {
+    for (const bad of [
+      null,
+      {},
+      { lines: 'x' },
+      { lines: [{ key: 'p1', qty: 0 }] },
+      { lines: [{ key: 'a b', qty: 1 }] },
+      { lines: Array.from({ length: 61 }, (_, i) => ({ key: `k${i}`, qty: 1 })) },
+    ]) {
+      expect(
+        (await handleQuote(qdeps(), null, 'ip', bad)).status,
+        JSON.stringify(bad).slice(0, 40),
+      ).toBe(400);
+    }
+  });
+
+  it('is rate-limited per caller', async () => {
+    const d = qdeps();
+    let last = await handleQuote(d, null, 'ip-1', cart);
+    for (let i = 0; i < 90; i += 1) last = await handleQuote(d, null, 'ip-1', cart);
+    expect(last.status).toBe(429);
+    expect((await handleQuote(d, null, 'ip-2', cart)).status).toBe(200);
+  });
+
+  it('a malformed shop document is a 503 that leaks nothing; an unexpected failure is a 500', async () => {
+    const store = shop();
+    store.seed('inventory/p1', {
+      active: true,
+      productId: 'p1',
+      variantId: null,
+      price: 'oops-secret-ish',
+      track: false,
+    });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await handleQuote(qdeps(store), null, 'ip', cart)).toEqual({
+      status: 503,
+      body: { ok: false, code: 'data' },
+    });
+    expect(JSON.stringify(log.mock.calls)).not.toContain('secret-ish');
+    const broken = {
+      ...qdeps(),
+      store: {
+        ...store,
+        getAll: () => Promise.reject(new Error('db password is hunter2')),
+        listZones: () => Promise.resolve([]),
+        runTransaction: store.runTransaction.bind(store),
+      },
+    };
+    expect(
+      await handleQuote(broken as unknown as ReturnType<typeof qdeps>, null, 'ip2', cart),
+    ).toEqual({ status: 500, body: { ok: false, code: 'server_error' } });
     expect(JSON.stringify(log.mock.calls)).not.toContain('hunter2');
   });
 });

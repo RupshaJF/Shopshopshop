@@ -46,6 +46,8 @@ export interface OrderTx {
 }
 
 export interface OrderStore {
+  /** Reads several documents at once, outside any transaction (quotes). `null` = does not exist; the order of the answer matches `paths`. */
+  getAll(paths: readonly string[]): Promise<(Record<string, unknown> | null)[]>;
   /** Every shipping zone (the code filters on `active`, so a missing flag counts as on, as on the storefront). */
   listZones(): Promise<{ id: string; data: Record<string, unknown> }[]>;
   /** Runs `fn`; may run it again if another writer touched a document it read. `fn` must therefore be free of side effects. */

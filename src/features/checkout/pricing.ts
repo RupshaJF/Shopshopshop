@@ -27,8 +27,8 @@ export interface StockInfo {
   allowBackorder?: boolean;
   stock?: number;
   reserved?: number;
-  maxPerOrder?: number;
-  lowStockThreshold?: number;
+  maxPerOrder?: number | null;
+  lowStockThreshold?: number | null;
 }
 
 export interface PricedLine {

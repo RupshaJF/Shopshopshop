@@ -138,13 +138,22 @@ describe('every admin entry point authorises itself on the server', () => {
     for (const page of pages) expect(text.get(join(ROOT, page)), page).toMatch(/\brequireStaff\(/);
   });
 
-  it('each Server Action file calls assertStaff() or is explicitly marked @public-action', () => {
+  it('every exported Server Action calls assertStaff() / assertCustomer(), or is explicitly documented @public-action', () => {
     const actionFiles = source.filter((f) =>
       /^\s*(?:\/\/[^\n]*\n)*\s*['"]use server['"]/.test(text.get(f) ?? ''),
     );
     expect(actionFiles.length).toBeGreaterThan(0);
-    for (const f of actionFiles)
-      expect(text.get(f), rel(f)).toMatch(/\bassertStaff\(|@public-action/);
+    const offenders: string[] = [];
+    for (const f of actionFiles) {
+      const parts = (text.get(f) ?? '').split(/export async function /);
+      for (let i = 1; i < parts.length; i += 1) {
+        const documented = /@public-action/.test((parts[i - 1] ?? '').slice(-500));
+        const guarded = /\b(?:assertStaff|assertCustomer)\(/.test(parts[i] ?? '');
+        if (!documented && !guarded)
+          offenders.push(`${rel(f)} → ${/^(\w+)/.exec(parts[i] ?? '')?.[1] ?? '?'}`);
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });
 
